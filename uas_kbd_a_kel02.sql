@@ -4,7 +4,7 @@ uas_kbd_a_kel02.sql
 
 CREATE TABLE kategori 
   (
-  id_kategori INT PRIMARY KEY AUT0_INCREMENT,
+  id_kategori INT PRIMARY KEY AUTO_INCREMENT,
   induk_id_kategori INT NULL,
   nama_kategori ,
   deskripsi
@@ -13,10 +13,21 @@ CREATE TABLE kategori
 CREATE TABLE penjual 
   (
   id_penjual INT PRIMARY KEY AUTO_INCREMENT,
+  nama_toko,
+  email_penjual,
+  no_hp_penjual,
+  status_toko,
+  asal_kota
   );
 
 CREATE TABLE produk (
-  id_produk
+  id_produk,
+  id_penjual,
+  id_kategori,
+  nama_produk,
+  harga,
+  stok,
+  status_produk,
   );
 
 CREATE TABLE pelanggan 
@@ -24,7 +35,7 @@ CREATE TABLE pelanggan
   id_pelanggan,
   nama_pelanggan,
   no_hp,
-  
+  email,
   );
 
 CREATE TABLE kurir 
@@ -32,12 +43,17 @@ CREATE TABLE kurir
   id_kurir,
   nama_kurir,
   no_hp,
-  
   );
 
 CREATE TABLE pesanan 
   (
-  id_pesanan
+  id_pesanan,
+  no_pesanan,
+  id_pelanggan,
+  id_alamat,
+  id_kurir,
+  tanggal_pesanan,
+  ongkos_kirim,
   );
 
 CREATE TABLE pembayaran 
@@ -47,7 +63,12 @@ CREATE TABLE pembayaran
 
 CREATE TABLE ulasan 
   (
-  id_ulasan
+  id_ulasan,
+  id_produk,
+  id_pelanggan,
+  rating,
+  komentar,
+  tanggal_ulasan
   );
 
 CREATE TABLE voucher (
