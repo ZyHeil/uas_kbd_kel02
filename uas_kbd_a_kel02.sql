@@ -98,12 +98,19 @@ CREATE TABLE pembayaran
 
 CREATE TABLE ulasan 
   (
-  id_ulasan,
-  id_produk,
-  id_pelanggan,
-  rating,
-  komentar,
-  tanggal_ulasan
+  id_ulasan INT PRIMARY KEY AUTO_INCREMENT,
+  id_produk INT NOT NULL,
+  id_pelanggan INT NOT NULL,
+  rating TINYINT NOT NULL,
+  komentar TEXT NULL,
+  tanggal_ulasan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+CONSTRAINT chk_rating CHECK (rating BETWEEN 1 AND 5), 
+CONSTRAINT fk_id_produk_ulasan FOREIGN KEY (id_produk) REFERENCES produk(id_produk)
+ON DELETE CASCADE
+ON UPDATE CASCADE, 
+CONSTRAINT fk_id_pelanggan_ulasan FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan)
+ON DELETE RESTRICT
+ON UPDATE CASCADE
   );
 
 CREATE TABLE voucher 
