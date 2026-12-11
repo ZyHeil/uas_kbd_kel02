@@ -153,7 +153,7 @@ INSERT INTO voucher (
 );
 
 ALTER TABLE detail_pesanan
-    DROP CHECK chk_subtotal,
+    DROP CONSTRAINT chk_subtotal,
     DROP COLUMN subtotal;
 
 USE uas_toko_online_kel02;
