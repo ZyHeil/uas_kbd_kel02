@@ -30,4 +30,20 @@ INNER JOIN status_pesanan AS sp
 LEFT JOIN pembayaran AS pb
     ON p.id_pesanan = pb.id_pesanan;
 
--- 2. View
+-- 2. View katalog produk
+CREATE v_katalog_produk AS
+SELECT
+    pr.id_produk
+    pr.nama_produk
+    k.nama_kategori
+    pj.nama_toko
+    pj.asal_kota
+    pr.harga
+    pr.stok
+FROM produk AS pr
+INNER JOIN kategori AS k
+    ON pr.id_kategori = k.id_kategori
+INNER JOIN penjual AS pj
+    ON pr.id_penjual = pj.id_penjual
+WHERE status_produk = 'aktif'
+    AND status_toko = 'aktif';
