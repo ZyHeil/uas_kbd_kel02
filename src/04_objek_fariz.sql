@@ -64,3 +64,14 @@ WHERE status_pembayaran = 'berhasil'
 ORDER BY tanggal_pesanan DESC;
 
 -- 2. Select view katalog produk
+SELECT
+    id_produk
+    nama_produk
+    nama_kategori
+    nama_toko
+    asal_kota
+    harga
+    stok
+FROM v_katalog_produk
+WHERE stok > 5
+ORDER BY harga ASC;
