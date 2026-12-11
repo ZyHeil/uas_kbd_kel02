@@ -1,16 +1,3 @@
--- ============================================================
--- UAS Praktikum Konsep Basis Data - Kelompok 02, Kelas A
--- Studi kasus : Nusantara Market (Toko Online)
--- DBMS        : MySQL 8.0.16+ / MariaDB (XAMPP)
--- Catatan     : Seluruh skrip disusun menggunakan sintaks standar
---               sesuai Modul Praktikum Konsep Basis Data (Pertemuan 1-14)
---               dan dapat dijalankan berurutan dari awal sampai akhir
---               tanpa error. Query uji penolakan (constraint/trigger)
---               disertakan dalam bentuk komentar agar tidak memutus
---               eksekusi skrip otomatis dan dapat dijalankan terpisah
---               saat demo untuk menampilkan pesan ERROR asli DBMS.
--- ============================================================
-
 -- Soal 1a
 DROP DATABASE IF EXISTS uas_toko_online_kel02;
 CREATE DATABASE uas_toko_online_kel02;
