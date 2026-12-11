@@ -176,13 +176,13 @@ SELECT * FROM log_stok_produk;
 
 -- Uji 1 (DITOLAK - produk 6 berstatus 'habis'):
 -- Jalankan terpisah untuk menampilkan ERROR 1644 dari trigger BEFORE INSERT
--- INSERT INTO detail_pesanan (id_pesanan, id_produk, jumlah, harga_saat_beli, subtotal)
--- VALUES (6, 6, 1, 65000.00, 65000.00);
+INSERT INTO detail_pesanan (id_pesanan, id_produk, jumlah, harga_saat_beli, subtotal)
+VALUES (6, 6, 1, 65000.00, 65000.00);
 
 -- Uji 2 (DITOLAK - jumlah 999 melebihi stok produk 5):
 -- Jalankan terpisah untuk menampilkan ERROR 1644 dari trigger BEFORE INSERT
--- INSERT INTO detail_pesanan (id_pesanan, id_produk, jumlah, harga_saat_beli, subtotal)
--- VALUES (6, 5, 999, 25000.00, 24975000.00);
+INSERT INTO detail_pesanan (id_pesanan, id_produk, jumlah, harga_saat_beli, subtotal)
+VALUES (6, 5, 999, 25000.00, 24975000.00);
 
 -- Uji 3 (DITERIMA): 2 unit produk 5 (stok mencukupi)
 INSERT INTO detail_pesanan (id_pesanan, id_produk, jumlah, harga_saat_beli, subtotal)
