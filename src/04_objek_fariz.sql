@@ -1,11 +1,7 @@
 USE uas_toko_online_kel02;
 
--- ============================================================
 -- Soal 5a - View
--- ============================================================
--- (a) View laporan manajemen (6 tabel). Catatan: total_belanja adalah
---     total per pesanan, sehingga muncul berulang pada tiap baris item;
---     jangan di-SUM langsung.
+
 CREATE VIEW v_laporan_transaksi AS
 SELECT
     p.id_pesanan,
@@ -83,9 +79,9 @@ FROM v_katalog_produk
 WHERE stok > 5
 ORDER BY harga ASC;
 
--- ============================================================
+
 -- Soal 5b - Trigger
--- ============================================================
+
 CREATE TABLE log_stok_produk (
     id_log INT PRIMARY KEY AUTO_INCREMENT,
     id_produk INT NOT NULL,
@@ -171,9 +167,7 @@ END //
 
 DELIMITER ;
 
--- ============================================================
 -- Soal 5c - Pengujian trigger (pesanan 6: status Menunggu Pembayaran)
--- ============================================================
 -- Data SEBELUM
 SELECT id_produk, nama_produk, stok, status_produk FROM produk WHERE id_produk IN (5, 6);
 SELECT id_pesanan, total_belanja FROM pesanan WHERE id_pesanan = 6;
@@ -201,9 +195,9 @@ SELECT id_pesanan, total_belanja FROM pesanan WHERE id_pesanan = 6;
 SELECT id_pesanan, total_bayar, status_pembayaran FROM pembayaran WHERE id_pesanan = 6;
 SELECT * FROM log_stok_produk;
 
--- ============================================================
+
 -- Soal 5d & 5e - DCL
--- ============================================================
+
 DROP USER IF EXISTS 'admin_marketplace'@'localhost';
 DROP USER IF EXISTS 'staff_operasional'@'localhost';
 DROP USER IF EXISTS 'analis_katalog'@'localhost';
