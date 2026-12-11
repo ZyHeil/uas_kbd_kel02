@@ -51,13 +51,13 @@ WHERE status_produk = 'aktif'
 /* SELECT DENGAN FILTER */
 -- 1. Select view laporan transaksi
 SELECT
-    no_pesanan
-    tanggal_pesanan
-    nama_pelanggan
-    nama_produk
-    jumlah
-    subtotal
-    metode_pembayaran
+    no_pesanan,
+    tanggal_pesanan,
+    nama_pelanggan,
+    nama_produk,
+    jumlah,
+    subtotal,
+    metode_pembayaran,
     status_pembayaran
 FROM v_laporan_transaksi
 WHERE status_pembayaran = 'berhasil'
@@ -65,12 +65,12 @@ ORDER BY tanggal_pesanan DESC;
 
 -- 2. Select view katalog produk
 SELECT
-    id_produk
-    nama_produk
-    nama_kategori
-    nama_toko
-    asal_kota
-    harga
+    id_produk,
+    nama_produk,
+    nama_kategori,
+    nama_toko,
+    asal_kota,
+    harga,
     stok
 FROM v_katalog_produk
 WHERE stok > 5
