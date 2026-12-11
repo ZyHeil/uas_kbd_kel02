@@ -1,59 +1,94 @@
-CREATE DATABASE uas_toko_online_kel02
-
-uas_kbd_a_kel02.sql
+CREATE DATABASE uas_toko_online_kel02;
+USE uas_toko_online_kel02;
 
 CREATE TABLE kategori 
   (
   id_kategori INT PRIMARY KEY AUTO_INCREMENT,
   induk_id_kategori INT NULL,
-  nama_kategori ,
-  deskripsi
+  nama_kategori VARCHAR(100) NOT NULL UNIQUE,
+  deskripsi TEXT NULL,
+  CONSTRAINT fk_induk_id_kategori FOREIGN KEY (induk_id_kategori) REFERENCES kategori(id_kategori)
+  ON DELETE SET NULL
+  ON UPDATE CASCADE
   );
 
 CREATE TABLE penjual 
   (
   id_penjual INT PRIMARY KEY AUTO_INCREMENT,
-  nama_toko,
-  email_penjual,
-  no_hp_penjual,
-  status_toko,
-  asal_kota
+  nama_toko VARCHAR(100) NOT NULL UNIQUE,
+  email_penjual VARCHAR(150) NOT NULL UNIQUE,
+  no_hp_penjual varchar(20) NOT NULL,
+  asal_kota VARCHAR(100) NOT NULL,
+  status_toko ENUM('aktif', 'libur', 'tutup', 'nonaktif') NOT NULL DEFAULT 'aktif',
+  tanggal_gabung DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 
-CREATE TABLE produk (
-  id_produk,
-  id_penjual,
-  id_kategori,
-  nama_produk,
-  harga,
-  stok,
-  status_produk,
+CREATE TABLE produk 
+  (
+  id_produk INT PRIMARY KEY AUTO_INCREMENT,
+  id_penjual INT NOT NULL,
+  id_kategori INT NOT NULL,
+  nama_produk VARCHAR(150) NOT NULL,
+  harga DECIMAL(12, 2) NOT NULL,
+  stok INT NOT NULL DEFAULT 0,
+  status_produk ENUM('aktif', 'habis', 'diarsipkan') NOT NULL DEFAULT 'aktif',
+  CONSTRAINT chk_harga CHECK (harga > 0),
+  CONSTRAINT chk_stok CHECK (stok >= 0),
+  CONSTRAINT fk_id_penjual FOREIGN KEY (id_penjual) REFERENCES penjual(id_penjual)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE,
+  CONSTRAINT fk_id_kategori FOREIGN KEY (id_kategori) REFERENCES kategori(id_kategori)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE
   );
 
 CREATE TABLE pelanggan 
   (
-  id_pelanggan,
-  nama_pelanggan,
-  no_hp,
-  email,
+  id_pelanggan INT AUTO_INCREMENT PRIMARY KEY,
+  nama_pelanggan VARCHAR(150) NOT NULL,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  no_hp VARCHAR(20) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  tanggal_daftar DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 
 CREATE TABLE kurir 
   (
-  id_kurir,
-  nama_kurir,
-  no_hp,
+  id_kurir INT PRIMARY KEY AUTO_INCREMENT,
+  nama_kurir VARCHAR(100) NOT NULL,
+  jenis_layanan VARCHAR(50) NOT NULL,
+  no_hp VARCHAR(20) NOT NULL,
+  tarif_dasar DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  estimasi_hari VARCHAR(20) NOT NULL,
+  CONSTRAINT chk_tarif_dasar CHECK (tarif_dasar >= 0)
   );
 
 CREATE TABLE pesanan 
   (
-  id_pesanan,
-  no_pesanan,
-  id_pelanggan,
-  id_alamat,
-  id_kurir,
-  tanggal_pesanan,
-  ongkos_kirim,
+  id_pesanan INT PRIMARY KEY AUTO_INCREMENT,
+  no_pesanan VARCHAR(30) NOT NULL UNIQUE,
+  id_pelanggan INT NOT NULL,
+  id_alamat INT NOT NULL,
+  id_kurir INT NOT NULL,
+  id_status INT NOT NULL,
+  tanggal_pesanan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ongkos_kirim DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+  total_belanja DECIMAL(12, 2) NOT NULL,
+  catatan_pembeli VARCHAR(255) NULL,
+  CONSTRAINT chk_ongkos_kirim CHECK (ongkos_kirim >= 0),
+  CONSTRAINT chk_total_belanja CHECK (total_belanja >= 0),
+  CONSTRAINT fk_id_pelanggan FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE,
+  CONSTRAINT fk_id_alamat FOREIGN KEY (id_alamat) REFERENCES alamat_pelanggan(id_alamat_pelanggan)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE,
+  CONSTRAINT fk_id_kurir FOREIGN KEY (id_kurir) REFERENCES kurir(id_kurir)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE,
+  CONSTRAINT fk_id_status FOREIGN KEY (id_status) REFERENCES status_pesanan(id_status)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE
   );
 
 CREATE TABLE pembayaran 
@@ -71,31 +106,84 @@ CREATE TABLE ulasan
   tanggal_ulasan
   );
 
-CREATE TABLE voucher (
-  id_voucher
+CREATE TABLE voucher 
+  (
+  id_voucher INT PRIMARY KEY AUTO_INCREMENT, 
+  kode_voucher VARCHAR(30) NOT NULL UNIQUE, 
+  nama_promo VARCHAR(100) NOT NULL, 
+  jenis_potongan ENUM('persen', 'nominal') NOT NULL DEFAULT 'nominal', 
+  nilai_potongan DECIMAL(12, 2) NOT NULL, 
+  min_belanja DECIMAL(12, 2) NOT NULL DEFAULT 0.00, 
+  kuota INT NOT NULL DEFAULT 0, 
+  tanggal_mulai DATETIME NOT NULL, 
+  tanggal_berakhir DATETIME NOT NULL, 
+  CONSTRAINT chk_nilai_potongan CHECK (nilai_potongan > 0), 
+  CONSTRAINT chk_min_belanja CHECK (min_belanja >= 0), 
+  CONSTRAINT chk_kuota CHECK (kuota >= 0), 
+  CONSTRAINT chk_tanggal_berakhir CHECK (tanggal_berakhir > tanggal_mulai)
   );
 
 CREATE TABLE alamat_pelanggan 
   (
-  id_alamat_pelanggan,
-  nomor_rumah,
-  nama_jalan VARCHAR(100),
-  no_rt INT(3),
-  no_rw INT(3),
-  kode_pos INT(5),
-  kelurahan VARCHAR(100),
-  kecamatan VARCHAR(100),
-  kota VARCHAR(100),
-  provinsi VARCHAR(100),
-  patokan TEXT NULL
+  id_alamat_pelanggan INT PRIMARY KEY AUTO_INCREMENT,
+  id_pelanggan INT NOT NULL,
+  nomor_rumah VARCHAR(20) NOT NULL,
+  nama_jalan VARCHAR(100) NOT NULL,
+  no_rt VARCHAR(3) NOT NULL,
+  no_rw VARCHAR(3) NOT NULL,
+  kode_pos VARCHAR(5) NOT NULL,
+  kelurahan VARCHAR(100) NOT NULL,
+  kecamatan VARCHAR(100) NOT NULL,
+  kota VARCHAR(100) NOT NULL,
+  provinsi VARCHAR(100) NOT NULL,
+  patokan TEXT NULL,
+  CONSTRAINT fk_id_pelanggan_alamat FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan) 
+  ON DELETE RESTRICT 
+  ON UPDATE CASCADE
   );
 
 CREATE TABLE detail_pesanan 
   (
-  
+  id_detail_pesanan INT PRIMARY KEY AUTO_INCREMENT, 
+  id_pesanan INT NOT NULL, 
+  id_produk INT NOT NULL, 
+  jumlah INT NOT NULL, 
+  harga_saat_beli DECIMAL(12, 2) NOT NULL, 
+  subtotal DECIMAL(12, 2) NOT NULL, 
+  CONSTRAINT chk_jumlah CHECK (jumlah > 0), 
+  CONSTRAINT chk_harga_saat_beli CHECK (harga_saat_beli > 0), 
+  CONSTRAINT chk_subtotal CHECK (subtotal >= 0), 
+  CONSTRAINT fk_id_pesanan_detail FOREIGN KEY (id_pesanan) REFERENCES pesanan(id_pesanan) 
+  ON DELETE CASCADE 
+  ON UPDATE CASCADE, 
+  CONSTRAINT fk_id_produk_detail FOREIGN KEY (id_produk) REFERENCES produk(id_produk)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE
   );
 
 CREATE TABLE penggunaan_voucher 
   (
-  
+  id_penggunaan INT PRIMARY KEY AUTO_INCREMENT,
+  id_voucher INT NOT NULL,
+  id_pesanan INT NOT NULL,
+  id_pelanggan INT NOT NULL,
+  nominal_potongan DECIMAL(12, 2) NOT NULL,
+  waktu_pakai DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_nominal_potongan CHECK (nominal_potongan >= 0),
+  CONSTRAINT fk_id_voucher FOREIGN KEY (id_voucher) REFERENCES voucher(id_voucher)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE,
+  CONSTRAINT fk_id_pesanan_voucher FOREIGN KEY (id_pesanan) REFERENCES pesanan(id_pesanan)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE,
+  CONSTRAINT fk_id_pelanggan_voucher FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan)
+  ON DELETE RESTRICT
+  ON UPDATE CASCADE
+  );
+
+CREATE TABLE status_pesanan 
+  (
+  id_status INT AUTO_INCREMENT PRIMARY KEY,
+  status_paket VARCHAR(100) NOT NULL,
+  estimasi_sampai DATE NULL DEFAULT NULL
   );
