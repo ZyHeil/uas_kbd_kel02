@@ -1,5 +1,27 @@
 USE uas_toko_online_kel02;
 
+ALTER TABLE pelanggan
+    ADD COLUMN poin_loyalitas INT NOT NULL DEFAULT 0,
+    ADD COLUMN status_member ENUM('reguler', 'silver', 'gold') NOT NULL DEFAULT 'reguler',
+    ADD CONSTRAINT chk_poin_loyalitas CHECK (poin_loyalitas >= 0);
+
+ALTER TABLE kurir
+    ADD COLUMN kode_kurir VARCHAR(10) NULL UNIQUE;
+
+ALTER TABLE pesanan
+    ADD COLUMN estimasi_sampai DATE NULL,
+    ADD CONSTRAINT chk_estimasi_sampai
+        CHECK (estimasi_sampai IS NULL OR estimasi_sampai >= '2026-01-01');
+
+-- Soal 2b 
+ALTER TABLE kurir
+    MODIFY COLUMN estimasi_hari VARCHAR(30) NOT NULL;
+
+-- Soal 2c 
+ALTER TABLE voucher
+    ADD CONSTRAINT chk_persen_maks
+        CHECK (jenis_potongan = 'nominal' OR nilai_potongan <= 100);
+
 INSERT INTO kategori (id_kategori, induk_id_kategori, nama_kategori, deskripsi) VALUES
 (1, NULL, 'Elektronik', 'Perangkat elektronik dan gadget'),
 (2, NULL, 'Fashion', 'Pakaian dan aksesoris pria maupun wanita'),
@@ -38,7 +60,8 @@ INSERT INTO voucher (id_voucher, kode_voucher, nama_promo, jenis_potongan, nilai
 (1, 'DISKON10', 'Diskon 10% Akhir Tahun', 'persen', 10.00, 100000.00, 50, '2026-12-01 00:00:00', '2026-12-31 23:59:59'),
 (2, 'HEMAT25K', 'Potongan Langsung 25 Ribu', 'nominal', 25000.00, 150000.00, 100, '2026-11-15 00:00:00', '2026-12-31 23:59:59'),
 (3, 'GAJIAN50K', 'Promo Gajian 50 Ribu', 'nominal', 50000.00, 500000.00, 30, '2026-11-25 00:00:00', '2026-12-15 23:59:59'),
-(4, 'ELEKTRONIK5', 'Diskon 5% Gadget', 'persen', 5.00, 2000000.00, 20, '2026-12-01 00:00:00', '2026-12-25 23:59:59');
+(4, 'ELEKTRONIK5', 'Diskon 5% Gadget', 'persen', 5.00, 2000000.00, 20, '2026-12-01 00:00:00', '2026-12-25 23:59:59'),
+(5, 'PROMOHABIS', 'Promo Kuota Nol', 'nominal', 10000.00, 50000.00, 0, '2026-11-01 00:00:00', '2026-11-30 23:59:59');
 
 INSERT INTO status_pesanan (id_status, status_paket, estimasi_sampai) VALUES
 (1, 'Menunggu Pembayaran', NULL),
@@ -68,8 +91,6 @@ INSERT INTO alamat_pelanggan (id_alamat_pelanggan, id_pelanggan, nomor_rumah, na
 (5, 4, '19', 'Jl. Kaliurang KM 6', '003', '007', '55281', 'Caturtunggal', 'Depok', 'Sleman', 'DI Yogyakarta', 'Masuk gang melati 50m'),
 (6, 5, '33B', 'Jl. Ahmad Yani', '006', '001', '60231', 'Wonokromo', 'Wonokromo', 'Surabaya', 'Jawa Timur', 'Belakang masjid'),
 (7, 6, '10', 'Jl. Sudirman', '002', '004', '15118', 'Babakan', 'Tangerang', 'Tangerang', 'Banten', NULL);
-
-
 
 INSERT INTO pesanan (id_pesanan, no_pesanan, id_pelanggan, id_alamat, id_kurir, id_status, tanggal_pesanan, ongkos_kirim, total_belanja, catatan_pembeli) VALUES
 (1, 'ORD-20261201-001', 1, 1, 1, 5, '2026-12-01 10:15:00', 15000.00, 6248000.00, 'Packing kayu atau bubble wrap tebal ya'),
@@ -110,53 +131,69 @@ INSERT INTO pembayaran (id_pembayaran, id_pesanan, metode_pembayaran, kode_refer
 (7, 7, 'transfer_va', 'VA-MANDIRI-20261210007', 334000.00, 'kadaluarsa', NULL),
 (8, 8, 'cod', 'COD-20261211008', 510000.00, 'menunggu', NULL);
 
-
 INSERT INTO ulasan (id_ulasan, id_produk, id_pelanggan, rating, komentar, tanggal_ulasan) VALUES
 (1, 1, 1, 5, 'Barang original, segel aman, pengiriman cepat sekali.', '2026-12-05 14:00:00'),
 (2, 9, 1, 4, 'Suara jernih untuk harganya, baterai lumayan awet.', '2026-12-05 14:05:00'),
 (3, 3, 2, 5, 'Bahan flanelnya adem dan jahitan rapi.', '2026-12-06 09:30:00'),
 (4, 5, 2, 5, 'Keripiknya renyah, tidak berminyak, langsung habis!', '2026-12-06 09:32:00');
 
+UPDATE pesanan
+SET nomor_resi = 'JNE-20261201-001'
+WHERE id_pesanan = 1;
 
-ALTER TABLE produk
-    ADD COLUMN berat_gram INT NOT NULL DEFAULT 100,
-    ADD CONSTRAINT chk_berat_gram CHECK (berat_gram > 0),
-    ADD COLUMN sku VARCHAR(50) NULL UNIQUE;
+UPDATE penjual
+SET status_toko = 'aktif', rating_toko = 4.8
+WHERE id_penjual = 4;
 
-ALTER TABLE ulasan
-    ADD COLUMN id_pesanan INT NULL,
-    ADD CONSTRAINT fk_id_pesanan_ulasan FOREIGN KEY (id_pesanan) REFERENCES pesanan(id_pesanan)
-        ON DELETE SET NULL
-        ON UPDATE CASCADE;
+DELETE FROM voucher
+WHERE id_voucher = 5 AND kuota = 0;
 
-ALTER TABLE pembayaran
-    MODIFY COLUMN total_bayar DECIMAL(12, 2) NOT NULL;
+UPDATE pelanggan SET poin_loyalitas = 2500, status_member = 'gold'   WHERE id_pelanggan = 1;
+UPDATE pelanggan SET poin_loyalitas = 900,  status_member = 'silver' WHERE id_pelanggan = 2;
+UPDATE pelanggan SET poin_loyalitas = 1500, status_member = 'silver' WHERE id_pelanggan = 3;
 
-ALTER TABLE voucher
-    ADD CONSTRAINT chk_persen_maksimal
-    CHECK (jenis_potongan <> 'persen' OR nilai_potongan <= 100);
+UPDATE kurir SET kode_kurir = 'JNE'      WHERE id_kurir = 1;
+UPDATE kurir SET kode_kurir = 'JNT'      WHERE id_kurir = 2;
+UPDATE kurir SET kode_kurir = 'SICEPAT'  WHERE id_kurir = 3;
+UPDATE kurir SET kode_kurir = 'ANTERAJA' WHERE id_kurir = 4;
+UPDATE kurir SET kode_kurir = 'GOSEND'   WHERE id_kurir = 5;
 
-INSERT INTO voucher (
-    kode_voucher, nama_promo, jenis_potongan, nilai_potongan,
-    min_belanja, kuota, tanggal_mulai, tanggal_berakhir
-) VALUES (
-    'PROMO150', 'Diskon Tidak Valid 150%', 'persen', 150.00,
-    50000.00, 10, '2026-12-01 00:00:00', '2026-12-31 23:59:59'
+UPDATE produk SET berat_gram = 200  WHERE id_produk = 1;
+UPDATE produk SET berat_gram = 1400 WHERE id_produk = 2;
+UPDATE produk SET berat_gram = 400  WHERE id_produk = 3;
+UPDATE produk SET berat_gram = 300  WHERE id_produk = 4;
+UPDATE produk SET berat_gram = 250  WHERE id_produk = 5;
+UPDATE produk SET berat_gram = 1000 WHERE id_produk = 6;
+UPDATE produk SET berat_gram = 190  WHERE id_produk = 7;
+UPDATE produk SET berat_gram = 2500 WHERE id_produk = 8;
+UPDATE produk SET berat_gram = 50   WHERE id_produk = 9;
+UPDATE produk SET berat_gram = 900  WHERE id_produk = 10;
+
+
+SELECT id_produk, nama_produk, berat_gram FROM produk WHERE id_produk IN (1, 2);
+
+INSERT INTO voucher (id_voucher, kode_voucher, nama_promo, jenis_potongan, nilai_potongan, min_belanja, kuota, tanggal_mulai, tanggal_berakhir)
+VALUES (6, 'TAHUNBARU15', 'Diskon Tahun Baru 15%', 'persen', 15.00, 200000.00, 100, '2026-12-20 00:00:00', '2027-01-05 23:59:59');
+
+SELECT id_voucher, kode_voucher, jenis_potongan, nilai_potongan FROM voucher WHERE id_voucher IN (1, 6);
+
+UPDATE pesanan
+SET estimasi_sampai = (
+    SELECT estimasi_sampai
+    FROM status_pesanan
+    WHERE status_pesanan.id_status = pesanan.id_status
+)
+WHERE id_status IN (
+    SELECT id_status
+    FROM status_pesanan
+    WHERE estimasi_sampai IS NOT NULL
 );
 
-INSERT INTO voucher (
-    kode_voucher, nama_promo, jenis_potongan, nilai_potongan,
-    min_belanja, kuota, tanggal_mulai, tanggal_berakhir
-) VALUES (
-    'DISKON20', 'Promo Akhir Tahun 20%', 'persen', 20.00,
-    50000.00, 100, '2026-12-01 00:00:00', '2026-12-31 23:59:59'
-);
+SELECT id_pesanan, no_pesanan, id_status, estimasi_sampai FROM pesanan ORDER BY id_pesanan;
 
-ALTER TABLE detail_pesanan
-    DROP CONSTRAINT chk_subtotal,
-    DROP COLUMN subtotal;
+ALTER TABLE status_pesanan
+    DROP COLUMN estimasi_sampai;
 
-USE uas_toko_online_kel02;
 
 SELECT
     id_produk,
@@ -166,12 +203,13 @@ SELECT
     stok,
     status_produk
 FROM produk
-WHERE id_kategori IN (1, 2, 3)
+WHERE id_kategori IN (1, 5, 7, 8, 9)
   AND (harga BETWEEN 50000 AND 1000000 OR stok >= 50)
   AND status_produk <> 'diarsipkan'
 ORDER BY stok DESC, harga ASC
 LIMIT 10;
 
+-- Soal 3b
 SELECT DISTINCT
     kecamatan,
     kota
@@ -180,9 +218,11 @@ WHERE kota LIKE '%Jakarta%'
   AND kode_pos LIKE '13___'
   AND patokan IS NOT NULL;
 
+-- Soal 3c
 SELECT
     id_pelanggan,
     COUNT(*) AS jumlah_pesanan,
+    COUNT(catatan_pembeli) AS pesanan_dengan_catatan,
     SUM(total_belanja) AS total_pengeluaran,
     AVG(total_belanja) AS rata_rata_belanja,
     MIN(total_belanja) AS belanja_terendah,
@@ -193,3 +233,11 @@ HAVING COUNT(*) >= 2
    AND SUM(total_belanja) > 500000
 ORDER BY total_pengeluaran DESC, jumlah_pesanan DESC;
 
+-- Soal 3d 
+SELECT
+    id_pelanggan,
+    COUNT(*) AS jumlah_pesanan,
+    COUNT(catatan_pembeli) AS pesanan_dengan_catatan
+FROM pesanan
+GROUP BY id_pelanggan
+ORDER BY id_pelanggan;
