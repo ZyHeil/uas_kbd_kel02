@@ -1,0 +1,7 @@
+# File bawaan Windows / Mac .
+DS_Store 
+Thumbs.db 
+desktop.ini 
+
+# Pengaturan pribadi 
+VS Code .vscode/
