@@ -47,3 +47,20 @@ INNER JOIN penjual AS pj
     ON pr.id_penjual = pj.id_penjual
 WHERE status_produk = 'aktif'
     AND status_toko = 'aktif';
+
+/* SELECT DENGAN FILTER */
+-- 1. Select view laporan transaksi
+SELECT
+    no_pesanan
+    tanggal_pesanan
+    nama_pelanggan
+    nama_produk
+    jumlah
+    subtotal
+    metode_pembayaran
+    status_pembayaran
+FROM v_laporan_transaksi
+WHERE status_pembayaran = 'berhasil'
+ORDER BY tanggal_pesanan DESC;
+
+-- 2. Select view katalog produk
