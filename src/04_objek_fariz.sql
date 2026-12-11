@@ -35,12 +35,12 @@ LEFT JOIN pembayaran AS pb
 -- 2. View katalog produk
 CREATE v_katalog_produk AS
 SELECT
-    pr.id_produk
-    pr.nama_produk
-    k.nama_kategori
-    pj.nama_toko
-    pj.asal_kota
-    pr.harga
+    pr.id_produk,
+    pr.nama_produk,
+    k.nama_kategori,
+    pj.nama_toko,
+    pj.asal_kota,
+    pr.harga,
     pr.stok
 FROM produk AS pr
 INNER JOIN kategori AS k
@@ -92,6 +92,6 @@ CREATE TABLE log_stok_produk (
         ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- 1. Trigger
+-- 1. Trigger validasi status_produk dan stok sebelum item masuk detail_pesanan
 
--- 2. Trigger
+-- 2. Trigger mengurangi stok, mengubah status_produk, 
