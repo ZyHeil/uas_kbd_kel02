@@ -9,7 +9,7 @@ SELECT
     pr.nama_produk,
     dp.jumlah,
     dp.harga_saat_beli,
-    dp.subtotal,
+    (dp.jumlah * dp.harga_saat_beli) AS subtotal,
     k.nama_kurir,
     k.jenis_layanan,
     sp.status_paket,
@@ -75,3 +75,11 @@ SELECT
 FROM v_katalog_produk
 WHERE stok > 5
 ORDER BY harga ASC;
+
+/* TRIGGER */
+-- Tabel log stok produk (untuk trigger)
+
+
+-- 1. Trigger
+
+-- 2. Trigger
