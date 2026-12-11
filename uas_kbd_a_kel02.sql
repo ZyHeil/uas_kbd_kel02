@@ -204,3 +204,30 @@ CREATE TABLE penggunaan_voucher
   ON DELETE RESTRICT
   ON UPDATE CASCADE
   );
+
+ALTER TABLE produk 
+ADD COLUMN berat_gram INT NOT NULL DEFAULT 100; 
+
+ALTER TABLE pesanan 
+ADD COLUMN nomor_resi VARCHAR(50) NULL UNIQUE; 
+
+ALTER TABLE penjual 
+ADD COLUMN rating_toko DECIMAL(2, 1) NOT NULL DEFAULT 5.0, 
+ADD CONSTRAINT chk_rating_toko CHECK (rating_toko BETWEEN 1.0 AND 5.0); 
+
+ALTER TABLE produk 
+MODIFY COLUMN nama_produk VARCHAR(255) NOT NULL;
+
+ALTER TABLE produk 
+ADD CONSTRAINT chk_berat_gram CHECK (berat_gram > 0);
+
+--uji error
+INSERT INTO produk (id_penjual, id_kategori, nama_produk, harga, stok, berat_gram) 
+VALUES (1, 6, 'Produk Uji Gagal', 50000.00, 10, 0);
+
+--uji sukses
+INSERT INTO produk (id_penjual, id_kategori, nama_produk, harga, stok, berat_gram) 
+VALUES (1, 6, 'Produk Uji Berhasil', 50000.00, 10, 250);
+
+ALTER TABLE kategori 
+DROP INDEX nama_kategori;
