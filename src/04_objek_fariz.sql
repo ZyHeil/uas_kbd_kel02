@@ -1,3 +1,5 @@
+USE uas_toko_online_kel02;
+
 /* VIEW */
 -- 1. View laporan transaksi
 CREATE v_laporan_transaksi AS
@@ -78,7 +80,17 @@ ORDER BY harga ASC;
 
 /* TRIGGER */
 -- Tabel log stok produk (untuk trigger)
-
+CREATE TABLE log_stok_produk (
+    id_log INT PRIMARY KEY AUTO_INCREMENT,
+    id_produk INT NOT NULL,
+    id_pesanan INT NOT NULL,
+    stok_lama INT NOT NULL,
+    stok_baru INT NOT NULL,
+    keterangan VARCHAR(150) NOT NULL,
+    waktu_perubahan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_log_produk FOREIGN KEY (id_produk) REFERENCES produk(id_produk)
+        ON DELETE CASCADE ON UPDATE CASCADE
+);
 
 -- 1. Trigger
 
